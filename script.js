@@ -12,19 +12,83 @@
     welcome: Number(app.dataset.welcomeCoins),
     daily: Number(app.dataset.dailyCoins),
     betCost: Number(app.dataset.betCost),
-    maxBets: Number(app.dataset.maxBets),
     bigWin: Number(app.dataset.bigWin),
     megaWin: Number(app.dataset.megaWin),
     streakBonus: Number(app.dataset.streakBonus),
     streakCap: Number(app.dataset.streakCap),
   };
 
+  // Real table layout: rows of 1-2-3, 4-5-6 ... 34-35-36, plus split and corner dots
+  const numbersEl = $('.numbers');
+  $$('.cell.num', numbersEl).forEach((cell) => {
+    const n = Number(cell.dataset.label);
+    if (!n) return;
+    const row = Math.ceil(n / 3);
+    const col = (n - 1) % 3;
+    cell.style.setProperty('--vr', row + 1);
+    cell.style.setProperty('--vc', col + 1);
+    cell.style.setProperty('--hr', 3 - col);
+    cell.style.setProperty('--hc', row + 1);
+  });
+
+  function buildSpots() {
+    const pay = { split: numbersEl.dataset.splitPayout, corner: numbersEl.dataset.cornerPayout };
+    const add = (nums, kind) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'spot ' + kind;
+      b.dataset.bet = kind + '-' + nums.join('-');
+      b.dataset.label = nums.join('/');
+      b.dataset.payout = pay[kind];
+      b.dataset.covers = nums.join(',');
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', (kind === 'split' ? 'Split bet on ' : 'Corner bet on ') + nums.join(', '));
+      numbersEl.appendChild(b);
+    };
+    for (let n = 1; n <= 36; n++) {
+      const col = (n - 1) % 3;
+      if (col < 2) add([n, n + 1], 'split');
+      if (n <= 33) add([n, n + 3], 'split');
+      if (col < 2 && n <= 32) add([n, n + 1, n + 3, n + 4], 'corner');
+    }
+  }
+  buildSpots();
+
   const cells = $$('[data-bet]');
   const payouts = {};
+  const covers = {};
   cells.forEach((cell) => {
+    const key = cell.dataset.bet;
     const holder = cell.dataset.payout ? cell : cell.closest('[data-payout]');
-    payouts[cell.dataset.bet] = Number(holder.dataset.payout);
+    payouts[key] = Number(holder.dataset.payout);
+    covers[key] = cell.dataset.covers ? cell.dataset.covers.split(',').map(Number)
+      : /^n\d+$/.test(key) ? [Number(key.slice(1))] : [];
   });
+
+  // Hovering a split or corner lights up the numbers it covers
+  const canHover = window.matchMedia('(hover: hover)').matches;
+  $$('.spot', numbersEl).forEach((spot) => {
+    if (!canHover) return;
+    const covered = spot.dataset.covers.split(',').map((n) => $('[data-bet="n' + n + '"]', numbersEl));
+    const show = (on) => covered.forEach((c) => c.classList.toggle('preview', on));
+    ['mouseenter', 'focus'].forEach((ev) => spot.addEventListener(ev, () => show(true)));
+    ['mouseleave', 'blur'].forEach((ev) => spot.addEventListener(ev, () => show(false)));
+  });
+
+  function placeSpots() {
+    $$('.spot', numbersEl).forEach((spot) => {
+      const nums = spot.dataset.covers.split(',');
+      let x = 0;
+      let y = 0;
+      nums.forEach((n) => {
+        const c = $('[data-bet="n' + n + '"]', numbersEl);
+        x += c.offsetLeft + c.offsetWidth / 2;
+        y += c.offsetTop + c.offsetHeight / 2;
+      });
+      spot.style.left = x / nums.length + 'px';
+      spot.style.top = y / nums.length + 'px';
+    });
+  }
   const cellFor = (key) => cells.find((c) => c.dataset.bet === key);
 
   const memory = {};
@@ -43,32 +107,19 @@
     },
   };
 
-  const parseOwned = (text) => {
-    const owned = {};
-    text.split(',').filter(Boolean).forEach((pair) => {
-      const [id, n] = pair.split(':');
-      owned[id] = Number(n) || 0;
-    });
-    return owned;
-  };
-
   const state = {
     coins: Number(store.get('coins', 0)) || 0,
     lastClaim: store.get('lastClaim', ''),
-    dayOffset: Number(store.get('dayOffset', 0)) || 0,
-    owned: parseOwned(store.get('owned', '')),
   };
+  const isNewPlayer = !state.lastClaim;
 
   function saveState() {
     store.set('coins', state.coins);
     store.set('lastClaim', state.lastClaim);
-    store.set('dayOffset', state.dayOffset);
-    store.set('owned', Object.entries(state.owned).map(([id, n]) => id + ':' + n).join(','));
   }
 
   function today() {
     const d = new Date();
-    d.setDate(d.getDate() + state.dayOffset);
     const p = (n) => String(n).padStart(2, '0');
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
   }
@@ -85,10 +136,11 @@
       welcome: cfg.welcome,
       daily: cfg.daily,
       betcost: cfg.betCost,
-      maxbets: cfg.maxBets,
       'payout-red': payouts.red,
       'payout-black': payouts.black,
       'payout-number': payouts.n0,
+      'payout-split': numbersEl.dataset.splitPayout,
+      'payout-corner': numbersEl.dataset.cornerPayout,
     };
     $$('[data-fill]').forEach((el) => { el.textContent = values[el.dataset.fill]; });
   }
@@ -106,6 +158,7 @@
   const requested = (new URLSearchParams(location.search).get('variant') || '').toUpperCase();
   const variant = requested === 'B' ? 'B' : 'A';
   $$('[data-variant]').forEach((el) => { el.hidden = el.dataset.variant !== variant; });
+  $('#headline').hidden = !isNewPlayer;
 
   let soundOn = store.get('sound', 'on') === 'on';
   let audioCtx = null;
@@ -358,7 +411,11 @@
     return wait(duration + 80);
   }
 
-  const bets = new Set();
+  const bets = new Map();
+  const placements = [];
+  const chipsOnTable = () => Array.from(bets.values()).reduce((a, b) => a + b, 0);
+  const stakeOf = () => chipsOnTable() * cfg.betCost;
+  const betText = ([key, n]) => cellFor(key).dataset.label + (n > 1 ? ' x' + n : '');
   const coinsEl = $('#coins');
   const balanceEl = $('#balance');
   const spinBtn = $('#spin');
@@ -386,21 +443,45 @@
     balanceEl.classList.add('pop');
   }
 
+  function removeLastPlacement() {
+    const [key, n] = placements.pop();
+    const left = (bets.get(key) || 0) - n;
+    if (left > 0) bets.set(key, left);
+    else bets.delete(key);
+    return key;
+  }
+
   function trimBets() {
-    while (bets.size * cfg.betCost > state.coins && bets.size > 0) {
-      bets.delete(Array.from(bets).pop());
+    while (stakeOf() > state.coins && placements.length) removeLastPlacement();
+  }
+
+  // Best possible payout across all 37 numbers for the coins on the table
+  function maxWin() {
+    let best = 0;
+    for (let n = 0; n <= 36; n++) {
+      let win = 0;
+      bets.forEach((coins, key) => {
+        if (key === colorOf(n) || covers[key].includes(n)) win += payouts[key] * coins;
+      });
+      best = Math.max(best, win);
     }
+    return best;
   }
 
   function paintBets() {
-    cells.forEach((cell) => cell.setAttribute('aria-pressed', String(bets.has(cell.dataset.bet))));
-    const stake = bets.size * cfg.betCost;
+    cells.forEach((cell) => {
+      const n = bets.get(cell.dataset.bet) || 0;
+      cell.setAttribute('aria-pressed', String(n > 0));
+      if (n) cell.dataset.chips = n;
+      else delete cell.dataset.chips;
+    });
+    $('#undo-bet').disabled = busy || placements.length === 0;
+    const stake = stakeOf();
     if (bets.size === 0) {
       $('#bet-summary').textContent = msg('summaryNone');
       $('#spin-sub').textContent = msg('subNone');
     } else {
-      const list = Array.from(bets).map((key) => cellFor(key).dataset.label).join(', ');
-      $('#bet-summary').textContent = msg('summary', { list, coins: stake });
+      $('#bet-summary').textContent = msg('summary', { coins: stake, max: maxWin() });
       $('#spin-sub').textContent = stake === 1 ? msg('subOne') : msg('subMany', { n: stake });
     }
   }
@@ -409,46 +490,45 @@
     trimBets();
     paintBets();
     setCoinsText(state.coins, animate);
-    $$('.prize').forEach((b) => {
-      const owned = state.owned[b.dataset.id] || 0;
-      $('.owned', b).textContent = owned ? 'You have ' + owned : '';
-      b.classList.toggle('short', state.coins < Number(b.dataset.cost));
-    });
   }
 
   function setBusy(value) {
     busy = value;
     wrap.classList.toggle('is-spinning', value);
-    ['#spin', '#open-buy', '#open-redeem', '#next-day', '#reset', '#clear-bets'].forEach((s) => { $(s).disabled = value; });
+    ['#spin', '#open-buy', '#open-redeem', '#clear-bets'].forEach((s) => { $(s).disabled = value; });
     cells.forEach((cell) => { cell.disabled = value; });
+    $('#undo-bet').disabled = value || placements.length === 0;
   }
 
-  function toggleBet(cell) {
+  function addBet(cell) {
     if (busy) return;
     const key = cell.dataset.bet;
-    if (bets.has(key)) {
-      bets.delete(key);
-      track('bet_removed', { bet: cell.dataset.label });
-    } else {
-      if (bets.size >= cfg.maxBets) {
-        setStatus(msg('tooMany', { max: cfg.maxBets }));
-        return;
-      }
-      if ((bets.size + 1) * cfg.betCost > state.coins) {
-        setStatus(msg('needCoins', { coins: state.coins }));
-        return;
-      }
-      bets.add(key);
-      setStatus('');
-      track('bet_added', { bet: cell.dataset.label });
+    const room = Math.floor(state.coins / cfg.betCost) - chipsOnTable();
+    if (room <= 0) {
+      setStatus(msg('needCoins', { coins: state.coins }));
+      return;
     }
+    bets.set(key, (bets.get(key) || 0) + 1);
+    placements.push([key, 1]);
+    setStatus('');
+    track('bet_added', { bet: cell.dataset.label, on_spot: bets.get(key) });
     paintBets();
   }
 
-  cells.forEach((cell) => cell.addEventListener('click', () => toggleBet(cell)));
+  cells.forEach((cell) => cell.addEventListener('click', () => addBet(cell)));
+
+  $('#undo-bet').addEventListener('click', () => {
+    if (busy || !placements.length) return;
+    const key = removeLastPlacement();
+    setStatus('');
+    paintBets();
+    track('bet_undo', { bet: cellFor(key).dataset.label });
+  });
 
   $('#clear-bets').addEventListener('click', () => {
     bets.clear();
+    placements.length = 0;
+    setStatus('');
     paintBets();
     track('bets_cleared');
   });
@@ -507,7 +587,7 @@
     if (!state.lastClaim) {
       track('welcome_shown');
       openDialog(dialogs.welcome);
-    } else if (state.lastClaim < t) {
+    } else if (state.lastClaim !== t) {
       track('daily_shown');
       openDialog(dialogs.daily);
     } else {
@@ -556,13 +636,13 @@
     }
 
     const placed = Array.from(bets);
-    const stake = placed.length * cfg.betCost;
+    const stake = stakeOf();
     setBusy(true);
     state.coins -= stake;
     saveState();
     setCoinsText(state.coins, false);
     setStatus(msg('spinning'));
-    track('spin_start', { bets: placed.map((k) => cellFor(k).dataset.label).join('/'), stake });
+    track('spin_start', { bets: placed.map(betText).join('/'), stake });
 
     const index = Math.floor(Math.random() * POCKETS.length);
     await spinTo(index);
@@ -570,8 +650,9 @@
     const number = POCKETS[index];
     const color = colorOf(number);
     let payout = 0;
-    placed.forEach((key) => {
-      if (key === color || key === 'n' + number) payout += payouts[key];
+    const isHit = (key) => key === color || covers[key].includes(number);
+    placed.forEach(([key, n]) => {
+      if (isHit(key)) payout += payouts[key] * n;
     });
 
     let bonus = 0;
@@ -596,7 +677,7 @@
 
     if (payout > 0) {
       const tier = total >= cfg.megaWin ? 'mega' : total >= cfg.bigWin ? 'big' : 'win';
-      highlight(placed.filter((key) => key === color || key === 'n' + number));
+      highlight(placed.map(([key]) => key).filter(isHit));
       showBanner(tier, total);
       playWin(tier);
       burst(tier === 'mega' ? 220 : tier === 'big' ? 150 : 80, tier === 'mega' ? 14 : 10);
@@ -653,35 +734,14 @@
     openDialog(dialogs.redeem);
   });
 
-  let buyLock = false;
   $$('.pack').forEach((b) => b.addEventListener('click', () => {
-    if (buyLock) return;
-    buyLock = true;
-    setTimeout(() => { buyLock = false; }, 400);
-    const coins = Number(b.dataset.coins);
-    state.coins += coins;
-    saveState();
-    render(true);
-    $('#buy-msg').textContent = msg('bought', { coins });
-    track('buy_confirm', { pack: b.dataset.id, coins, price: b.dataset.price, demo: 'yes' });
-    tone(880, 0, 0.15, 'triangle', 0.12);
+    $('#buy-msg').textContent = msg('demoBuy');
+    track('buy_attempt', { pack: b.dataset.id, coins: b.dataset.coins, price: b.dataset.price, balance: state.coins });
   }));
 
   $$('.prize').forEach((b) => b.addEventListener('click', () => {
-    const cost = Number(b.dataset.cost);
-    const name = b.dataset.name;
-    if (state.coins < cost) {
-      $('#redeem-msg').textContent = msg('notEnough', { cost, name });
-      track('redeem_failed', { prize: b.dataset.id, cost, balance: state.coins });
-      return;
-    }
-    state.coins -= cost;
-    state.owned[b.dataset.id] = (state.owned[b.dataset.id] || 0) + 1;
-    saveState();
-    render(true);
-    $('#redeem-msg').textContent = msg('redeemed', { name, cost });
-    track('redeem_confirm', { prize: b.dataset.id, cost, balance: state.coins });
-    burst(60, 8);
+    $('#redeem-msg').textContent = msg('demoRedeem');
+    track('redeem_attempt', { prize: b.dataset.id, cost: b.dataset.cost, balance: state.coins });
   }));
 
   soundBtn.addEventListener('click', () => {
@@ -691,35 +751,13 @@
     track('sound_toggle', { on: soundOn ? 'yes' : 'no' });
   });
 
-  $('#next-day').addEventListener('click', () => {
-    if (busy) return;
-    state.dayOffset += 1;
-    saveState();
-    track('demo_skip_day', { dayOffset: state.dayOffset });
-    intro();
-  });
-
-  $('#reset').addEventListener('click', () => {
-    if (busy) return;
-    state.coins = 0;
-    state.lastClaim = '';
-    state.dayOffset = 0;
-    state.owned = {};
-    streak = 0;
-    bets.clear();
-    saveState();
-    $('#streak').hidden = true;
-    render(false);
-    track('demo_reset');
-    setStatus(msg('reset'));
-    intro();
-  });
-
-  window.addEventListener('resize', sizeFx);
+  window.addEventListener('resize', () => { sizeFx(); placeSpots(); });
+  if ('ResizeObserver' in window) new ResizeObserver(placeSpots).observe(numbersEl);
 
   fillNumbers();
   buildBulbs();
   drawWheel();
+  placeSpots();
   paintSoundButton();
   render(false);
   sizeFx();

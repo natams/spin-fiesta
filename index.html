@@ -1,36 +1,30 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>Spin Fiesta | Interactive Casino Game</title>
-  <meta name="description" content="Explore Spin Fiesta, an interactive free-to-play casino game featuring virtual rewards, daily coins and engaging gameplay.">
-
+  <title>Spin Fiesta: free-to-play roulette demo</title>
+  <meta name="description" content="A play-money roulette demo with starter coins, daily coins, number bets, a demo coin shop and a prize shop.">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="shortcut icon" href="favicon.ico">
   <meta name="theme-color" content="#1e0a52">
-
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Spin Fiesta">
-  <meta property="og:title" content="Spin Fiesta | Interactive Casino Game">
-  <meta property="og:description" content="An interactive free-to-play casino game featuring virtual rewards, daily coins and engaging gameplay.">
+  <meta property="og:title" content="Spin Fiesta | Spin, Play & Win">
+  <meta property="og:description" content="Try an interactive free-to-play roulette game with daily coins, win streaks and virtual prizes.">
   <meta property="og:url" content="https://natams.github.io/spin-fiesta/">
-
-  <meta property="og:image" content="https://natams.github.io/spin-fiesta/og-image.jpg?v=4">
-  <meta property="og:image:secure_url" content="https://natams.github.io/spin-fiesta/og-image.jpg?v=4">
-  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image" content="https://natams.github.io/spin-fiesta/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Spin Fiesta interactive roulette game">
-
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Spin Fiesta | Spin, Play & Win">
+  <meta name="twitter:description" content="An interactive free-to-play roulette game with daily coins and virtual prizes.">
+  <meta name="twitter:image" content="https://natams.github.io/spin-fiesta/og-image.jpg">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
-
 <body>
-<div id="app" data-welcome-coins="5" data-daily-coins="2" data-bet-cost="1" data-max-bets="6" data-big-win="6" data-mega-win="30" data-streak-bonus="1" data-streak-cap="3">
+<div id="app" data-welcome-coins="5" data-daily-coins="2" data-bet-cost="1" data-big-win="6" data-mega-win="30" data-streak-bonus="1" data-streak-cap="3">
 
   <header class="top">
     <p class="brand">Spin Fiesta</p>
@@ -41,7 +35,7 @@
   </header>
 
   <div class="hero">
-    <h1>
+    <h1 id="headline">
       <span data-variant="A">Your first <span data-fill="welcome">5</span> coins are on us. Place a bet and spin!</span>
       <span data-variant="B" hidden>Welcome! <span data-fill="welcome">5</span> starter coins are ready. Pick your lucky number!</span>
     </h1>
@@ -75,15 +69,13 @@
 
       <section class="board" aria-labelledby="board-title">
         <h2 id="board-title">Place your bets</h2>
-        <p class="board-note">Every bet costs <b data-fill="betcost">1</b> coin. Place up to <b data-fill="maxbets">6</b> bets per spin.</p>
 
         <div class="outside">
           <button type="button" class="cell color red" data-bet="red" data-label="Red" data-payout="3" aria-pressed="false"><span class="cell-name">Red</span><small>pays <span data-fill="payout-red"></span></small></button>
           <button type="button" class="cell color black" data-bet="black" data-label="Black" data-payout="3" aria-pressed="false"><span class="cell-name">Black</span><small>pays <span data-fill="payout-black"></span></small></button>
         </div>
 
-        <p class="numbers-title">Or pick a number. Numbers pay <b data-fill="payout-number"></b> coins.</p>
-        <div class="numbers" data-payout="40">
+        <div class="numbers" data-payout="40" data-split-payout="20" data-corner-payout="10">
           <button type="button" class="cell num zero" data-bet="n0" data-label="0" aria-pressed="false">0</button>
           <button type="button" class="cell num red" data-bet="n1" data-label="1" aria-pressed="false">1</button>
           <button type="button" class="cell num black" data-bet="n2" data-label="2" aria-pressed="false">2</button>
@@ -124,7 +116,10 @@
         </div>
 
         <p id="bet-summary" class="bet-summary"></p>
-        <button id="clear-bets" class="ghost" type="button">Clear bets</button>
+        <div class="bet-actions">
+          <button id="undo-bet" class="ghost" type="button">Undo</button>
+          <button id="clear-bets" class="ghost" type="button">Clear bets</button>
+        </div>
       </section>
 
       <div class="actions">
@@ -137,22 +132,16 @@
         <ul>
           <li>New players start with <span data-fill="welcome">5</span> coins.</li>
           <li>Come back on a new day to collect <span data-fill="daily">2</span> more.</li>
-          <li>Every bet costs <span data-fill="betcost">1</span> coin.</li>
-          <li>Red or black pays <span data-fill="payout-red"></span> coins. A number pays <span data-fill="payout-number"></span>.</li>
+          <li>Payouts per coin: red or black <span data-fill="payout-red"></span>, number <span data-fill="payout-number"></span>, split <span data-fill="payout-split"></span>, corner <span data-fill="payout-corner"></span>.</li>
           <li>Win again and again to build a streak and earn bonus coins.</li>
-          <li>Buy more coins or redeem coins for prizes at any time.</li>
+          <li>The coin shop and prize shop are shown for demo purposes only.</li>
         </ul>
       </section>
     </section>
   </main>
 
   <details class="tools">
-    <summary>Demo tools and event log</summary>
-    <p class="hint">Reviewing this project? Add <code>?variant=B</code> to the address to see the second headline. Use the buttons below to test the daily coins without waiting a day.</p>
-    <div class="actions">
-      <button id="next-day" class="ghost" type="button">Skip to tomorrow</button>
-      <button id="reset" class="ghost" type="button">Reset demo</button>
-    </div>
+    <summary>Event log</summary>
     <p class="hint">Every action is also printed to the browser console.</p>
     <ol id="event-log" class="log"></ol>
   </details>
@@ -210,9 +199,9 @@
       <h2 id="redeem-title">Redeem coins</h2>
       <p class="note">Swap coins for demo prizes. Prizes have no cash value.</p>
       <div class="options">
-        <button type="button" class="option prize" data-id="badge" data-cost="10" data-name="Fiesta badge"><strong>Fiesta badge</strong><span>10 coins</span><em class="owned"></em></button>
-        <button type="button" class="option prize" data-id="theme" data-cost="20" data-name="Neon table theme"><strong>Neon table theme</strong><span>20 coins</span><em class="owned"></em></button>
-        <button type="button" class="option prize" data-id="draw" data-cost="30" data-name="Weekend draw entry"><strong>Weekend draw entry</strong><span>30 coins</span><em class="owned"></em></button>
+        <button type="button" class="option prize" data-id="badge" data-cost="10" data-name="Fiesta badge"><strong>Fiesta badge</strong><span>10 coins</span></button>
+        <button type="button" class="option prize" data-id="theme" data-cost="20" data-name="Neon table theme"><strong>Neon table theme</strong><span>20 coins</span></button>
+        <button type="button" class="option prize" data-id="draw" data-cost="30" data-name="Weekend draw entry"><strong>Weekend draw entry</strong><span>30 coins</span></button>
       </div>
       <p id="redeem-msg" class="dialog-msg" role="status"></p>
       <button type="button" class="ghost close">Close</button>
@@ -224,10 +213,9 @@
     <span data-msg="daily">{coins} daily coins added. Good luck!</span>
     <span data-msg="claimed">You already collected today's coins. Come back tomorrow for {coins} more.</span>
     <span data-msg="pick">Place a bet first. Tap red, black or a number.</span>
-    <span data-msg="tooMany">You can place up to {max} bets per spin.</span>
-    <span data-msg="needCoins">You only have {coins} coins, so that is the most bets you can place.</span>
+    <span data-msg="needCoins">All {coins} of your coins are already on the table.</span>
     <span data-msg="summaryNone">No bets yet. Tap red, black or a number.</span>
-    <span data-msg="summary">Your bets: {list} ({coins} coins)</span>
+    <span data-msg="summary">Bet: {coins} coins · Max win: {max} coins</span>
     <span data-msg="subNone">pick a bet</span>
     <span data-msg="subOne">1 coin</span>
     <span data-msg="subMany">{n} coins</span>
@@ -238,10 +226,8 @@
     <span data-msg="tierWin">Nice win!</span>
     <span data-msg="tierBig">BIG WIN!</span>
     <span data-msg="tierMega">MEGA WIN!!!</span>
-    <span data-msg="bought">{coins} demo coins added. No payment was taken.</span>
-    <span data-msg="redeemed">Redeemed {name} for {cost} coins.</span>
-    <span data-msg="notEnough">You need {cost} coins for {name}. Spin or buy more coins first.</span>
-    <span data-msg="reset">Demo reset. Starting as a brand-new player.</span>
+    <span data-msg="demoBuy">Thanks! This is a demo, so buying is turned off and no coins were added.</span>
+    <span data-msg="demoRedeem">Thanks! This is a demo, so prizes can't be redeemed and no coins were taken.</span>
   </div>
 
 </div>
