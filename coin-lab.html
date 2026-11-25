@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coin Lab: a free to play economy simulator</title>
+  <meta name="description" content="Pick a game setup and watch thousands of pretend players spin through it. See if a free to play coin economy is too generous, too tight or just right.">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <meta name="theme-color" content="#1e0a52">
+  <link rel="stylesheet" href="coin-lab.css">
+  <script src="coin-lab.js" defer></script>
+</head>
+<body>
+<div id="app">
+
+  <header class="top">
+    <p class="brand">Coin Lab</p>
+    <nav class="links">
+      <a class="play" href="index.html">Play Spin Fiesta</a>
+      <a href="https://www.nathalieamselem.com/projects.html">By Nathalie Amselem</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Will your players <span class="grad">run out of coins?</span></h1>
+    <p class="lead">Pick a game setup and press simulate. Coin Lab plays it with thousands of pretend players and tells you if the economy is too generous, too tight or just right.</p>
+  </section>
+
+  <main class="layout">
+
+    <aside class="panel" aria-label="Game setup">
+      <h2 class="step"><span class="step-num">1</span>Choose a setup</h2>
+      <div class="presets">
+        <button type="button" class="preset" data-start="5" data-daily="2" data-cost="1" data-pay-color="3" data-pay-number="40" aria-pressed="true"><b>Spin Fiesta today</b><small>Red pays 3, a number pays 40</small></button>
+        <button type="button" class="preset" data-start="5" data-daily="2" data-cost="1" data-pay-color="2" data-pay-number="36" aria-pressed="false"><b>Fair roulette</b><small>Red pays 2, a number pays 36</small></button>
+        <button type="button" class="preset" data-start="3" data-daily="1" data-cost="1" data-pay-color="2" data-pay-number="36" aria-pressed="false"><b>Tight economy</b><small>3 starter coins, 1 a day</small></button>
+        <button type="button" class="preset" data-start="5" data-daily="6" data-cost="1" data-pay-color="2" data-pay-number="36" aria-pressed="false"><b>Big daily gift</b><small>6 free coins every day</small></button>
+      </div>
+
+      <details class="customize" id="customize">
+        <summary>Change the rules yourself <span class="custom-tag" id="custom-tag" hidden>Custom</span></summary>
+
+        <h3>Coins</h3>
+        <div class="fields">
+          <label class="field"><span>Starter</span><input id="start" type="number" min="0" max="1000" value="5" inputmode="numeric"></label>
+          <label class="field"><span>Daily</span><input id="daily" type="number" min="0" max="1000" value="2" inputmode="numeric"></label>
+          <label class="field"><span>Per bet</span><input id="cost" type="number" min="1" max="100" value="1" inputmode="numeric"></label>
+        </div>
+
+        <h3>Payouts</h3>
+        <div class="fields two">
+          <label class="field"><span>Red or black pays</span><input id="payColor" type="number" min="0" max="1000" value="3" inputmode="numeric"></label>
+          <label class="field"><span>A number pays</span><input id="payNumber" type="number" min="0" max="10000" value="40" inputmode="numeric"></label>
+        </div>
+        <p class="rtp">Players get back <b id="rtp-color">146%</b> on red and <b id="rtp-number">108%</b> on a number. 100% is fair.</p>
+
+        <h3>Player mix</h3>
+        <div class="styles">
+          <label class="style careful"><span class="swatch"></span><span class="style-text"><b>Careful</b><small>1 coin on red</small></span><input id="mixCareful" type="number" min="0" max="100" value="50" inputmode="numeric" aria-label="Careful players weight"></label>
+          <label class="style balanced"><span class="swatch"></span><span class="style-text"><b>Balanced</b><small>Red plus a number</small></span><input id="mixBalanced" type="number" min="0" max="100" value="30" inputmode="numeric" aria-label="Balanced players weight"></label>
+          <label class="style risky"><span class="swatch"></span><span class="style-text"><b>Risky</b><small>1 coin on a number</small></span><input id="mixRisky" type="number" min="0" max="100" value="20" inputmode="numeric" aria-label="Risky players weight"></label>
+        </div>
+        <p class="mix-note" id="mix-note"></p>
+
+        <h3>Simulation</h3>
+        <div class="fields two">
+          <label class="field"><span>Players</span>
+            <select id="players"><option value="1000">1,000</option><option value="5000" selected>5,000</option><option value="10000">10,000</option></select>
+          </label>
+          <label class="field"><span>Days</span>
+            <select id="days"><option value="7">7</option><option value="14" selected>14</option><option value="30">30</option></select>
+          </label>
+          <label class="field"><span>Spins a day, at most</span><input id="spins" type="number" min="1" max="100" value="10" inputmode="numeric"></label>
+          <label class="field"><span>Daily return chance (%)</span><input id="login" type="number" min="1" max="100" value="70" inputmode="numeric"></label>
+          <label class="field"><span>Random seed</span><input id="seed" type="number" min="0" max="999999" value="7" inputmode="numeric"></label>
+        </div>
+      </details>
+
+      <h2 class="step"><span class="step-num">2</span>Run it</h2>
+      <button type="button" id="run" class="run" data-label="Simulate"><span id="run-fill" class="run-fill"></span><span id="run-text">Simulate</span></button>
+    </aside>
+
+    <section class="results" id="results" aria-label="Simulation results">
+      <h2 class="step"><span class="step-num">3</span>See what happens</h2>
+
+      <article class="verdict" id="verdict" aria-live="polite">
+        <p class="verdict-chip" id="verdict-chip"></p>
+        <h2 id="verdict-title"></h2>
+        <p id="verdict-text"></p>
+        <p class="verdict-note" id="verdict-note"></p>
+        <p class="verdict-tip" id="verdict-tip"></p>
+      </article>
+
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Ran out at least once</span><b id="s-ever">0%</b><small id="s-ever-sub"></small><em id="s-ever-delta"></em></div>
+        <div class="stat"><span class="stat-label">Typical coins left</span><b id="s-median">0</b><small id="s-median-sub"></small><em id="s-median-delta"></em></div>
+        <div class="stat"><span class="stat-label">Won per coin spent</span><b id="s-rtp">0</b><small>Above 1, players win more than they spend</small><em id="s-rtp-delta"></em></div>
+      </div>
+
+      <article class="card">
+        <div class="tabs" role="tablist" aria-label="Result details">
+          <button type="button" role="tab" class="tab" data-tab="ever" aria-selected="true">Running out</button>
+          <button type="button" role="tab" class="tab" data-tab="balance" aria-selected="false">Coin balance</button>
+          <button type="button" role="tab" class="tab" data-tab="first" aria-selected="false">First session</button>
+          <button type="button" role="tab" class="tab" data-tab="styles" aria-selected="false">Play styles</button>
+        </div>
+
+        <div class="tab-panel" data-panel="ever" role="tabpanel">
+          <p class="chart-note">Share of players who have hit the "out of coins" popup at least once, by day.</p>
+          <div class="legend"></div>
+          <div class="chart-wrap"><canvas id="chart-ever" class="chart" role="img" aria-label="Chart of players who have run out of coins, by day"></canvas><div class="tip" hidden></div></div>
+        </div>
+
+        <div class="tab-panel" data-panel="balance" role="tabpanel" hidden>
+          <p class="chart-note">Coins the typical player has at the end of each day. A steep climb means the game gives away more than it takes.</p>
+          <div class="legend"></div>
+          <div class="chart-wrap"><canvas id="chart-balance" class="chart" role="img" aria-label="Chart of the typical coin balance, by day"></canvas><div class="tip" hidden></div></div>
+        </div>
+
+        <div class="tab-panel" data-panel="first" role="tabpanel" hidden>
+          <p class="chart-note">How many spins players last before they first run out. Tall bars on the left mean a frustrating first session.</p>
+          <div class="histo" id="histo" role="img" aria-label="Chart of how many spins players last before running out"></div>
+        </div>
+
+        <div class="tab-panel" data-panel="styles" role="tabpanel" hidden>
+          <p class="chart-note">How each type of player experiences the economy.</p>
+          <div class="table-wrap">
+            <table class="styles-table">
+              <thead><tr><th>Style</th><th>Share</th><th>Ran out</th><th>Coins left</th><th>Spins to first empty</th><th>Feel</th></tr></thead>
+              <tbody id="style-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="offer">
+        <p class="offer-label">Best moment for a buy offer</p>
+        <p id="offer-text"></p>
+      </article>
+
+      <div class="actions">
+        <button type="button" id="keep" class="ghost">Pin as baseline to compare</button>
+        <button type="button" id="clear" class="ghost" disabled>Remove baseline</button>
+        <button type="button" id="copy" class="ghost">Copy summary</button>
+      </div>
+      <p class="action-note" id="action-note" role="status"></p>
+
+      <details class="how">
+        <summary>How the simulation works</summary>
+        <ul>
+          <li>Every pretend player is new. On day 1 they open the game and get the starter coins.</li>
+          <li>On later days they come back with the chance you set, and get the daily coins when they do.</li>
+          <li>The wheel has 37 pockets like Spin Fiesta: 18 red, 18 black and a green zero.</li>
+          <li>Players spin until they reach the daily spin limit or can't afford a bet. The first time they can't is when the "out of coins" popup would appear.</li>
+          <li>Players never leave and never buy coins, which keeps the model simple.</li>
+          <li>It's a model with assumed behavior, not real player data. Treat the results as a starting point for a conversation.</li>
+        </ul>
+      </details>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Coin Lab is a portfolio project by Nathalie Amselem. It uses play money and made up players, and no data from any employer.</p>
+  </footer>
+
+  <div id="messages" hidden>
+    <span data-msg="generousChip">Too generous</span>
+    <span data-msg="balancedChip">Balanced</span>
+    <span data-msg="tightChip">Too tight</span>
+    <span data-msg="generousTitle">Players rarely run out, so few would ever buy.</span>
+    <span data-msg="balancedTitle">A healthy mix of winning and running out.</span>
+    <span data-msg="tightTitle">Most players run dry too quickly.</span>
+    <span data-msg="generousText">Only {ever}% ran out of coins in {days} days, and the typical player ends with {median} coins.</span>
+    <span data-msg="balancedText">{ever}% ran out at least once in {days} days, and the typical player ends with {median} coins. A buy offer has a real audience without leaving most players stuck.</span>
+    <span data-msg="tightText">{early}% ran out on day 1 and {ever}% within {days} days. Many may leave before they get hooked.</span>
+    <span data-msg="generousTip">Try: lower the red and black payout, or give fewer daily coins.</span>
+    <span data-msg="balancedTip">Try: pin this as a baseline, change one rule and run it again.</span>
+    <span data-msg="tightTip">Try: more starter coins, more daily coins or smaller payout swings.</span>
+    <span data-msg="noteGenerous">{names} look too generous.</span>
+    <span data-msg="noteTight">{names} look very tight.</span>
+    <span data-msg="noteBoth">{generous} look too generous, while {tight} look very tight.</span>
+    <span data-msg="styleGenerous">Too generous</span>
+    <span data-msg="styleHealthy">Healthy</span>
+    <span data-msg="styleTight">Very tight</span>
+    <span data-msg="offerFound">By day {day}, {pct}% of players have hit the out of coins popup. That's a good moment to test a buy offer.</span>
+    <span data-msg="offerLate">Only by day {day} have {pct}% of players run out, so a buy offer would reach them late.</span>
+    <span data-msg="offerNever">Fewer than {pct}% of players run out in {days} days, so a buy offer would reach very few.</span>
+    <span data-msg="deltaBaseline">{sign}{value}{unit} vs baseline</span>
+    <span data-msg="kept">Baseline pinned. Change a rule and simulate again to compare.</span>
+    <span data-msg="cleared">Baseline removed.</span>
+    <span data-msg="copied">Summary copied. Paste it into a post or message.</span>
+    <span data-msg="copyFailed">Could not copy automatically. Select the text and copy it by hand.</span>
+    <span data-msg="summary">Coin Lab test: {players} pretend players over {days} days. Rules: {start} starter coins, {daily} daily coins, {cost} coin per bet, red or black pays {payColor}, a number pays {payNumber}. Result: {ever}% ran out of coins at least once, and the typical player ended with {median} coins. Verdict: {chip}. Try it at https://www.nathalieamselem.com/projects.html</span>
+    <span data-msg="mixNote">{c}% careful, {b}% balanced, {r}% risky</span>
+    <span data-msg="progress">Simulating {pct}%</span>
+    <span data-msg="never">Never ran out</span>
+    <span data-msg="withinDays">within {days} days</span>
+    <span data-msg="onDay">on day {days}</span>
+  </div>
+
+</div>
+</body>
+</html>

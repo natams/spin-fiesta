@@ -1,8 +1,17 @@
-# Spin Fiesta: a free to play roulette demo
+# Spin Fiesta and Coin Lab
+
+This repository holds two connected portfolio projects:
+
+* **Spin Fiesta** (`index.html`): a free to play roulette game demo.
+* **Coin Lab** (`coin-lab.html`): an economy simulator that tests the coin economy of games like Spin Fiesta.
+
+Each page links to the other: the "Economy simulator" button in the game's header opens Coin Lab, and "Play Spin Fiesta" in Coin Lab's header goes back to the game.
+
+## Spin Fiesta
 
 I built Spin Fiesta to show how I think about onboarding, daily return and the first purchase in a free to play casino game. It is a small roulette game made with plain HTML, CSS and JavaScript, with no libraries. All coins are play money and nothing real is ever charged or paid.
 
-## How the game works
+### How the game works
 
 * A new player sees a welcome popup and claims 5 coins to start. The "first 5 coins are on us" headline is only shown to new players.
 * A returning player claims 2 coins once per day. Missed days do not stack.
@@ -15,25 +24,64 @@ I built Spin Fiesta to show how I think about onboarding, daily return and the f
 * When the coins run out, a popup invites the player to come back tomorrow for 2 coins or buy more.
 * The coin shop and prize shop are for show. Tapping a pack or a prize shows a "this is a demo" message and never adds or removes coins. The taps are still tracked to measure purchase intent.
 
-## Where everything lives
+### Where everything lives
 
 All the content is written directly in `index.html`: headlines, bets, payouts, coin packs, prizes, popups and every message the game shows. If you change a number there, the game follows. The main settings are the `data-` attributes on the `#app` element, and the `data-split-payout` and `data-corner-payout` attributes on the number board. Together they control starter coins, daily coins, bet cost, split and corner payouts, the size of big and mega wins, and the streak bonus.
 
-## Try it yourself
+### Try it yourself
 
 1. Open `index.html` in a browser.
 2. Add `?variant=B` to the address to see the second headline for the A/B test.
 3. Open "Event log" at the bottom of the page to watch the tracked events.
 4. To play again as a new player, clear the site's storage in your browser (keys start with `sf_`).
 
-## A few details
+### A few details
 
 * The layout works on mobile and desktop.
 * Wins come with confetti, a coin rain, a banner that grows with the size of the win, and optional sound.
 * Progress is saved in the browser, and the game still works if storage is blocked.
 * Double clicks are blocked while the wheel is spinning.
 * It respects reduced motion settings and works with a keyboard.
-* Tracked events include page_view, variant_assigned, welcome_bonus, daily_bonus, bet_added, bet_undo, spin_start, spin_result, win_big, win_mega, out_of_coins, buy_attempt and redeem_attempt.
+* Tracked events include page_view, variant_assigned, welcome_bonus, daily_bonus, bet_added, bet_undo, spin_start, spin_result, win_big, win_mega, out_of_coins, buy_attempt, redeem_attempt and lab_open.
+
+## Coin Lab
+
+I built Coin Lab to show how I think about the coin economy of a free to play game. You pick a game setup, press simulate, and thousands of pretend players move through the economy, so you can see who runs out of coins, how fast, and when a buy offer would make sense. Like the game, it uses plain HTML, CSS and JavaScript with no libraries, and the charts are drawn by hand on a canvas.
+
+### How the page is organised
+
+1. **Choose a setup.** Four presets (Spin Fiesta today, Fair roulette, Tight economy, Big daily gift) show different stories in one click. "Change the rules yourself" opens every setting.
+2. **Run it.** One Simulate button. Longer runs show their progress inside the button.
+3. **See what happens.** A verdict comes first (too generous, balanced or too tight) with a tip on what to try next, then three key numbers, then the details in tabs: running out, coin balance, first session and play styles. A note says when a buy offer would make sense.
+
+You can pin a run as a baseline, change a rule and compare, and copy a short summary to paste into a post.
+
+### What you can change
+
+* Starter coins, daily coins and the cost of one bet
+* The payout for red or black and for a number
+* The mix of play styles: careful (red only), balanced (red plus a number) and risky (one number)
+* How many pretend players, how many days, spins per day, the chance a player returns each day, and a random seed so the same number gives the same result
+
+### How the model works
+
+1. Every pretend player is new. On day 1 they open the game and get the starter coins.
+2. On later days they come back with the chance you set, and get the daily coins when they do.
+3. The wheel has 37 pockets like Spin Fiesta. Each spin deducts the bets and adds the payout if a bet wins.
+4. Players spin until they reach the daily spin limit or can't afford a bet. The first time they can't is when the "out of coins" popup would appear.
+5. Players never leave and never buy coins. The model doesn't include split and corner bets, which pay at the same rate as a number bet.
+
+It's a model with assumed player behavior, not real player data. It uses play money and made up players, and no data from any employer.
+
+### What I found
+
+With the Spin Fiesta payouts, careful players almost never run out of coins and end with a large pile, while players who bet on single numbers run out within a few spins. [Add your own findings here, and what you would change.]
+
+## Files
+
+* `index.html`, `style.css`, `script.js`: Spin Fiesta. All game text and settings live in `index.html`.
+* `coin-lab.html`, `coin-lab.css`, `coin-lab.js`: Coin Lab. All its text and messages live in `coin-lab.html`.
+* `favicon.png`, `favicon.ico`, `og-image.jpg`: shared icons and the social preview image.
 
 ## Strategy and next steps
 
@@ -41,4 +89,4 @@ All the content is written directly in `index.html`: headlines, bets, payouts, c
 
 ## Disclaimer
 
-This is a portfolio demo. All coins are play money and prizes have no cash value.
+These are portfolio demos. All coins are play money, prizes have no cash value, and Coin Lab uses made up players.

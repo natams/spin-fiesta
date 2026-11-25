@@ -744,6 +744,8 @@
     track('redeem_attempt', { prize: b.dataset.id, cost: b.dataset.cost, balance: state.coins });
   }));
 
+  $('#open-lab').addEventListener('click', () => track('lab_open', { balance: state.coins }));
+
   soundBtn.addEventListener('click', () => {
     soundOn = !soundOn;
     store.set('sound', soundOn ? 'on' : 'off');
