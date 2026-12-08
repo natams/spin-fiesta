@@ -709,8 +709,9 @@
       if (isHit(key)) payout += payouts[key] * n;
     });
 
+    const profit = payout > stake;
     let bonus = 0;
-    if (payout > 0) {
+    if (profit) {
       streak += 1;
       bonus = streak >= 2 ? Math.min(streak - 1, cfg.streakCap) * cfg.streakBonus : 0;
     } else {
@@ -724,13 +725,14 @@
     chip.textContent = number;
     chip.className = 'ball-chip ' + color;
     pushHistory(number);
-    $('#result-text').textContent = msg(payout > 0 ? 'win' : 'lose', { number, color, payout: total });
+    $('#result-text').textContent = msg(profit ? 'win' : payout > 0 ? 'back' : 'lose', { number, color, payout: total, stake });
     setStatus('');
     render(true);
     track('spin_result', { number, color, payout, bonus, streak, balance: state.coins });
 
-    if (payout > 0) {
-      const tier = total >= cfg.megaWin ? 'mega' : total >= cfg.bigWin ? 'big' : 'win';
+    if (profit) {
+      const multiple = total / stake;
+      const tier = multiple >= cfg.megaWin ? 'mega' : multiple >= cfg.bigWin ? 'big' : 'win';
       highlight(placed.map(([key]) => key).filter(isHit));
       showBanner(tier, total);
       playWin(tier);
@@ -741,7 +743,10 @@
         void wrap.offsetWidth;
         wrap.classList.add('shake');
       }
-      track('win_' + tier, { total });
+      track('win_' + tier, { total, stake, multiple: Math.round(multiple * 10) / 10 });
+    } else if (payout > 0) {
+      highlight(placed.map(([key]) => key).filter(isHit));
+      tone(523, 0, 0.2, 'triangle', 0.08);
     } else {
       playLose();
     }
@@ -788,18 +793,9 @@
     openDialog(dialogs.redeem);
   });
 
-  let buyLock = false;
   $$('.pack').forEach((b) => b.addEventListener('click', () => {
-    if (buyLock) return;
-    buyLock = true;
-    setTimeout(() => { buyLock = false; }, 400);
-    const coins = Number(b.dataset.coins);
-    state.coins += coins;
-    saveState();
-    render(true);
-    $('#buy-msg').textContent = msg('bought', { coins });
-    track('buy_confirm', { pack: b.dataset.id, coins, price: b.dataset.price, demo: 'yes', balance: state.coins });
-    tone(880, 0, 0.15, 'triangle', 0.12);
+    $('#buy-msg').textContent = msg('demoBuy');
+    track('buy_attempt', { pack: b.dataset.id, coins: b.dataset.coins, price: b.dataset.price, balance: state.coins });
   }));
 
   $$('.prize').forEach((b) => b.addEventListener('click', () => {

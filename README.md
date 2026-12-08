@@ -21,13 +21,14 @@ I built Spin Fiesta to show how I think about onboarding, daily return and the f
 * The number board follows a real roulette table (rows of 1-2-3, 4-5-6 and so on). Players can bet on a single number, a split between two neighbouring numbers (tap the line between them) or a corner of four numbers (tap where they meet). On desktop, hovering a split or corner lights up the numbers it covers.
 * Before spinning, the board shows the total bet and the max win: the biggest payout the current bets could bring.
 * Payouts per coin: red or black 3, a number 40, a split 20 and a corner 10. Like a real table, splits and corners pay in proportion to how many numbers they cover. 5 coins on 36 pays 200.
+* A spin only counts as a win when it pays back more than the total bet. Win sizes are measured against the bet: 8 times the bet or more is a BIG WIN and 30 times or more is a MEGA WIN, so betting 100 coins and getting 43 back is not a win at all. When some of the bet comes back but less than was bet, the game says how many coins came back, without a celebration.
 * Winning several spins in a row builds a streak and earns bonus coins.
 * When the coins run out, a popup invites the player to come back tomorrow for 10 coins or buy more.
-* The coin shop works as a fake shop: tapping a pack (50, 100 or 500 coins) adds those coins straight away, with no payment of any kind. The prize shop is for show only: tapping a prize shows a "this is a demo" message and never removes coins. Both are tracked.
+* The coin shop (50, 100 or 500 coins) and prize shop (250, 500 or 1,000 coins) are for show. Tapping a pack or a prize shows a "this is a demo" message and never adds or removes coins. The taps are still tracked to measure purchase intent.
 
 ### Where everything lives
 
-All the content is written directly in `index.html`: headlines, bets, payouts, coin packs, prizes, popups and every message the game shows. If you change a number there, the game follows. The main settings are the `data-` attributes on the `#app` element, and the `data-split-payout` and `data-corner-payout` attributes on the number board. Together they control starter coins, daily coins, bet cost, split and corner payouts, the size of big and mega wins, and the streak bonus.
+All the content is written directly in `index.html`: headlines, bets, payouts, coin packs, prizes, popups and every message the game shows. If you change a number there, the game follows. The main settings are the `data-` attributes on the `#app` element, and the `data-split-payout` and `data-corner-payout` attributes on the number board. Together they control starter coins, daily coins, bet cost, split and corner payouts, how many times the bet counts as a big or mega win, and the streak bonus.
 
 ### Try it yourself
 
@@ -43,7 +44,7 @@ All the content is written directly in `index.html`: headlines, bets, payouts, c
 * Progress is saved in the browser, and the game still works if storage is blocked.
 * Double clicks are blocked while the wheel is spinning.
 * It respects reduced motion settings and works with a keyboard.
-* Tracked events include page_view, variant_assigned, welcome_bonus, daily_bonus, chip_selected, chip_amount, bet_added, bet_undo, spin_start, spin_result, win_big, win_mega, out_of_coins, buy_confirm, redeem_attempt and lab_open.
+* Tracked events include page_view, variant_assigned, welcome_bonus, daily_bonus, chip_selected, chip_amount, bet_added, bet_undo, spin_start, spin_result, win_big, win_mega, out_of_coins, buy_attempt, redeem_attempt and lab_open.
 
 ## Coin Lab
 

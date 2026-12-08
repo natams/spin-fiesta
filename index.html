@@ -24,7 +24,7 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-<div id="app" data-welcome-coins="20" data-daily-coins="10" data-bet-cost="1" data-big-win="6" data-mega-win="30" data-streak-bonus="1" data-streak-cap="3">
+<div id="app" data-welcome-coins="20" data-daily-coins="10" data-bet-cost="1" data-big-win="8" data-mega-win="30" data-streak-bonus="1" data-streak-cap="3">
 
   <header class="top">
     <p class="brand">Spin Fiesta</p>
@@ -149,7 +149,7 @@
           <li>Pick a chip value, then tap a spot. Each tap adds that many coins. Pick Other to type your own number.</li>
           <li>Payouts per coin: red or black <span data-fill="payout-red"></span>, number <span data-fill="payout-number"></span>, split <span data-fill="payout-split"></span>, corner <span data-fill="payout-corner"></span>.</li>
           <li>Win again and again to build a streak and earn bonus coins.</li>
-          <li>Buy coins adds free demo coins. No real payment is ever taken. The prize shop is for show only.</li>
+          <li>The coin shop and prize shop are shown for demo purposes only.</li>
         </ul>
       </section>
     </section>
@@ -214,9 +214,9 @@
       <h2 id="redeem-title">Redeem coins</h2>
       <p class="note">Swap coins for demo prizes. Prizes have no cash value.</p>
       <div class="options">
-        <button type="button" class="option prize" data-id="badge" data-cost="10" data-name="Fiesta badge"><strong>Fiesta badge</strong><span>10 coins</span></button>
-        <button type="button" class="option prize" data-id="theme" data-cost="20" data-name="Neon table theme"><strong>Neon table theme</strong><span>20 coins</span></button>
-        <button type="button" class="option prize" data-id="draw" data-cost="30" data-name="Weekend draw entry"><strong>Weekend draw entry</strong><span>30 coins</span></button>
+        <button type="button" class="option prize" data-id="badge" data-cost="250" data-name="Fiesta badge"><strong>Fiesta badge</strong><span>250 coins</span></button>
+        <button type="button" class="option prize" data-id="theme" data-cost="500" data-name="Neon table theme"><strong>Neon table theme</strong><span>500 coins</span></button>
+        <button type="button" class="option prize" data-id="draw" data-cost="1000" data-name="Weekend draw entry"><strong>Weekend draw entry</strong><span>1,000 coins</span></button>
       </div>
       <p id="redeem-msg" class="dialog-msg" role="status"></p>
       <button type="button" class="ghost close">Close</button>
@@ -238,12 +238,13 @@
     <span data-msg="subMany">{n} coins</span>
     <span data-msg="spinning">No more bets. Spinning...</span>
     <span data-msg="win">{number} {color}. You won {payout} coins!</span>
+    <span data-msg="back">{number} {color}. You got {payout} of your {stake} coins back.</span>
     <span data-msg="lose">{number} {color}. Not this time. Change your bets or spin again.</span>
     <span data-msg="streak">{streak} wins in a row! Streak bonus: +{bonus} coins.</span>
     <span data-msg="tierWin">Nice win!</span>
     <span data-msg="tierBig">BIG WIN!</span>
     <span data-msg="tierMega">MEGA WIN!!!</span>
-    <span data-msg="bought">{coins} demo coins added. No payment was taken.</span>
+    <span data-msg="demoBuy">Thanks! This is a demo, so buying is turned off and no coins were added.</span>
     <span data-msg="demoRedeem">Thanks! This is a demo, so prizes can't be redeemed and no coins were taken.</span>
   </div>
 
