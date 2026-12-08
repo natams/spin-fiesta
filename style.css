@@ -404,6 +404,54 @@ h2 {
   background: rgba(26, 11, 77, 0.78);
 }
 
+.chip-picker { margin-bottom: 0.9em; }
+
+.chip-title {
+  margin: 0 0 0.5em;
+  color: #d9ccff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+
+.chip-pick {
+  display: grid;
+  place-items: center;
+  width: 3em;
+  height: 3em;
+  padding: 0;
+  border: 3px dashed rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  background: #22d3ee;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  color: #1a0b4d;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.chip-pick[data-chip="5"] { background: #ff2e63; color: #fff; }
+.chip-pick[data-chip="10"] { background: #12d6a0; }
+.chip-pick[data-chip="25"] { background: #6d3fe0; color: #fff; }
+.chip-pick[data-chip="100"] { background: #1a0b4d; color: #fff; }
+.chip-pick[data-chip="max"] { background: #ffd23f; font-size: 13px; }
+
+.chip-pick:hover { transform: translateY(-2px); }
+
+.chip-pick[aria-pressed="true"] {
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 0 0 3px #ffd23f, 0 0 1em rgba(255, 210, 63, 0.8);
+}
+
+.chip-pick.short { opacity: 0.45; }
+.chip-pick:disabled { cursor: not-allowed; }
+
 .outside {
   margin-bottom: 0.9em;
   display: grid;

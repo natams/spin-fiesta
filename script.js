@@ -476,6 +476,7 @@
       else delete cell.dataset.chips;
     });
     $('#undo-bet').disabled = busy || placements.length === 0;
+    paintChips();
     const stake = stakeOf();
     if (bets.size === 0) {
       $('#bet-summary').textContent = msg('summaryNone');
@@ -497,8 +498,29 @@
     wrap.classList.toggle('is-spinning', value);
     ['#spin', '#open-buy', '#open-redeem', '#clear-bets'].forEach((s) => { $(s).disabled = value; });
     cells.forEach((cell) => { cell.disabled = value; });
+    chipPicks.forEach((b) => { b.disabled = value; });
     $('#undo-bet').disabled = value || placements.length === 0;
   }
+
+  const chipPicks = $$('.chip-pick');
+  let chipValue = store.get('chip', '1');
+  if (!chipPicks.some((b) => b.dataset.chip === chipValue)) chipValue = '1';
+
+  function paintChips() {
+    const room = Math.floor(state.coins / cfg.betCost) - chipsOnTable();
+    chipPicks.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.chip === chipValue));
+      b.classList.toggle('short', b.dataset.chip !== 'max' && Number(b.dataset.chip) > room);
+    });
+  }
+
+  chipPicks.forEach((b) => b.addEventListener('click', () => {
+    if (busy) return;
+    chipValue = b.dataset.chip;
+    store.set('chip', chipValue);
+    paintChips();
+    track('chip_selected', { chip: chipValue });
+  }));
 
   function addBet(cell) {
     if (busy) return;
@@ -508,10 +530,12 @@
       setStatus(msg('needCoins', { coins: state.coins }));
       return;
     }
-    bets.set(key, (bets.get(key) || 0) + 1);
-    placements.push([key, 1]);
-    setStatus('');
-    track('bet_added', { bet: cell.dataset.label, on_spot: bets.get(key) });
+    const wanted = chipValue === 'max' ? room : Number(chipValue);
+    const amount = Math.min(wanted, room);
+    bets.set(key, (bets.get(key) || 0) + amount);
+    placements.push([key, amount]);
+    setStatus(amount < wanted ? msg('partChip', { coins: amount }) : '');
+    track('bet_added', { bet: cell.dataset.label, coins: amount, on_spot: bets.get(key) });
     paintBets();
   }
 
@@ -734,9 +758,18 @@
     openDialog(dialogs.redeem);
   });
 
+  let buyLock = false;
   $$('.pack').forEach((b) => b.addEventListener('click', () => {
-    $('#buy-msg').textContent = msg('demoBuy');
-    track('buy_attempt', { pack: b.dataset.id, coins: b.dataset.coins, price: b.dataset.price, balance: state.coins });
+    if (buyLock) return;
+    buyLock = true;
+    setTimeout(() => { buyLock = false; }, 400);
+    const coins = Number(b.dataset.coins);
+    state.coins += coins;
+    saveState();
+    render(true);
+    $('#buy-msg').textContent = msg('bought', { coins });
+    track('buy_confirm', { pack: b.dataset.id, coins, price: b.dataset.price, demo: 'yes', balance: state.coins });
+    tone(880, 0, 0.15, 'triangle', 0.12);
   }));
 
   $$('.prize').forEach((b) => b.addEventListener('click', () => {

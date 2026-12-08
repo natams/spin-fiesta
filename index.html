@@ -71,6 +71,18 @@
       <section class="board" aria-labelledby="board-title">
         <h2 id="board-title">Place your bets</h2>
 
+        <div class="chip-picker" role="group" aria-labelledby="chip-title">
+          <p id="chip-title" class="chip-title">Chip value: each tap adds this many coins</p>
+          <div class="chip-row">
+            <button type="button" class="chip-pick" data-chip="1" aria-pressed="true">1</button>
+            <button type="button" class="chip-pick" data-chip="5" aria-pressed="false">5</button>
+            <button type="button" class="chip-pick" data-chip="10" aria-pressed="false">10</button>
+            <button type="button" class="chip-pick" data-chip="25" aria-pressed="false">25</button>
+            <button type="button" class="chip-pick" data-chip="100" aria-pressed="false">100</button>
+            <button type="button" class="chip-pick" data-chip="max" aria-pressed="false">Max</button>
+          </div>
+        </div>
+
         <div class="outside">
           <button type="button" class="cell color red" data-bet="red" data-label="Red" data-payout="3" aria-pressed="false"><span class="cell-name">Red</span><small>pays <span data-fill="payout-red"></span></small></button>
           <button type="button" class="cell color black" data-bet="black" data-label="Black" data-payout="3" aria-pressed="false"><span class="cell-name">Black</span><small>pays <span data-fill="payout-black"></span></small></button>
@@ -133,9 +145,10 @@
         <ul>
           <li>New players start with <span data-fill="welcome">5</span> coins.</li>
           <li>Come back on a new day to collect <span data-fill="daily">2</span> more.</li>
+          <li>Pick a chip value, then tap a spot. Each tap adds that many coins, and Max puts all your free coins on one spot.</li>
           <li>Payouts per coin: red or black <span data-fill="payout-red"></span>, number <span data-fill="payout-number"></span>, split <span data-fill="payout-split"></span>, corner <span data-fill="payout-corner"></span>.</li>
           <li>Win again and again to build a streak and earn bonus coins.</li>
-          <li>The coin shop and prize shop are shown for demo purposes only.</li>
+          <li>Buy coins adds free demo coins. No real payment is ever taken. The prize shop is for show only.</li>
         </ul>
       </section>
     </section>
@@ -214,6 +227,7 @@
     <span data-msg="daily">{coins} daily coins added. Good luck!</span>
     <span data-msg="claimed">You already collected today's coins. Come back tomorrow for {coins} more.</span>
     <span data-msg="pick">Place a bet first. Tap red, black or a number.</span>
+    <span data-msg="partChip">You only had {coins} free coins left, so that's what went on.</span>
     <span data-msg="needCoins">All {coins} of your coins are already on the table.</span>
     <span data-msg="summaryNone">No bets yet. Tap red, black or a number.</span>
     <span data-msg="summary">Bet: {coins} coins · Max win: {max} coins</span>
@@ -227,7 +241,7 @@
     <span data-msg="tierWin">Nice win!</span>
     <span data-msg="tierBig">BIG WIN!</span>
     <span data-msg="tierMega">MEGA WIN!!!</span>
-    <span data-msg="demoBuy">Thanks! This is a demo, so buying is turned off and no coins were added.</span>
+    <span data-msg="bought">{coins} demo coins added. No payment was taken.</span>
     <span data-msg="demoRedeem">Thanks! This is a demo, so prizes can't be redeemed and no coins were taken.</span>
   </div>
 
