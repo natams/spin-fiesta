@@ -735,7 +735,32 @@ dialog::backdrop { background: rgba(14, 4, 40, 0.8); }
   100% { transform: scale(1); opacity: 1; }
 }
 
-.sheet { padding: 1.5em; }
+.sheet { position: relative; padding: 1.5em; }
+
+.x-close {
+  position: absolute;
+  top: 0.6em;
+  right: 0.6em;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid #d9ccff;
+  border-radius: 50%;
+  background: #1a0b4d;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.x-close:hover { background: #6d3fe0; }
+
+.sheet h2 { padding-right: 2em; }
+
+.reward h2 { padding: 0 1.5em; }
 
 .reward { text-align: center; }
 .reward p { margin: 0 0 1.1em; font-size: 18px; }
@@ -792,6 +817,7 @@ dialog::backdrop { background: rgba(14, 4, 40, 0.8); }
 .dialog-msg { min-height: 1.5em; margin: 0 0 0.8em; color: #ffd23f; font-weight: 700; }
 
 .close { width: 100%; }
+.x-close.close { width: 36px; }
 
 /* Tablet and desktop layouts */
 @media (min-width: 800px) {

@@ -24,7 +24,7 @@ I built Spin Fiesta to show how I think about onboarding, daily return and the f
 * A spin only counts as a win when it pays back more than the total bet. Win sizes are measured against the bet: 8 times the bet or more is a BIG WIN and 30 times or more is a MEGA WIN, so betting 100 coins and getting 43 back is not a win at all. When some of the bet comes back but less than was bet, the game says how many coins came back, without a celebration.
 * Winning several spins in a row builds a streak and earns bonus coins.
 * When the coins run out, a popup invites the player to come back tomorrow for 10 coins or buy more.
-* The coin shop (50, 100 or 500 coins) and prize shop (250, 500 or 1,000 coins) are for show. Tapping a pack or a prize shows a "this is a demo" message and never adds or removes coins. The taps are still tracked to measure purchase intent.
+* The coin shop (50, 100 or 500 coins) and prize shop (a $5 gift card for 500 coins, a $10 gift card for 1,000 and a $25 cash prize for 2,500, like the redemptions in a sweepstakes game) are for show. Tapping a pack or a prize shows a "this is a demo" message and never adds or removes coins. The taps are still tracked to measure purchase intent.
 
 ### Where everything lives
 
@@ -42,6 +42,8 @@ All the content is written directly in `index.html`: headlines, bets, payouts, c
 * The layout works on mobile and desktop.
 * Wins come with confetti, a coin rain, a banner that grows with the size of the win, and optional sound.
 * Progress is saved in the browser, and the game still works if storage is blocked.
+* Big numbers are shown with commas, for example 1,000.
+* The buy, redeem and out of coins popups have an X button to close them.
 * Double clicks are blocked while the wheel is spinning.
 * It respects reduced motion settings and works with a keyboard.
 * Tracked events include page_view, variant_assigned, welcome_bonus, daily_bonus, chip_selected, chip_amount, bet_added, bet_undo, spin_start, spin_result, win_big, win_mega, out_of_coins, buy_attempt, redeem_attempt and lab_open.

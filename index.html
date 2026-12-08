@@ -187,6 +187,7 @@
 
   <dialog id="empty-dialog" aria-labelledby="empty-title">
     <div class="sheet reward">
+      <button type="button" class="x-close close" aria-label="Close">&times;</button>
       <div class="coin empty" aria-hidden="true"><span>0</span></div>
       <h2 id="empty-title">You've used all your coins</h2>
       <p>Come back tomorrow for <b><span data-fill="daily">2</span> free coins</b>, or buy more coins here.</p>
@@ -197,6 +198,7 @@
 
   <dialog id="buy-dialog" aria-labelledby="buy-title">
     <div class="sheet">
+      <button type="button" class="x-close close" aria-label="Close">&times;</button>
       <h2 id="buy-title">Buy coins</h2>
       <p class="note">Demo only. No payment is taken and no card details are asked for.</p>
       <div class="options">
@@ -211,12 +213,13 @@
 
   <dialog id="redeem-dialog" aria-labelledby="redeem-title">
     <div class="sheet">
+      <button type="button" class="x-close close" aria-label="Close">&times;</button>
       <h2 id="redeem-title">Redeem coins</h2>
-      <p class="note">Swap coins for demo prizes. Prizes have no cash value.</p>
+      <p class="note">Swap coins for gift cards and prizes, like in a sweepstakes game. Demo only: nothing is paid out.</p>
       <div class="options">
-        <button type="button" class="option prize" data-id="badge" data-cost="250" data-name="Fiesta badge"><strong>Fiesta badge</strong><span>250 coins</span></button>
-        <button type="button" class="option prize" data-id="theme" data-cost="500" data-name="Neon table theme"><strong>Neon table theme</strong><span>500 coins</span></button>
-        <button type="button" class="option prize" data-id="draw" data-cost="1000" data-name="Weekend draw entry"><strong>Weekend draw entry</strong><span>1,000 coins</span></button>
+        <button type="button" class="option prize" data-id="gift5" data-cost="500" data-name="$5 gift card"><strong>$5 gift card</strong><span>500 coins</span></button>
+        <button type="button" class="option prize" data-id="gift10" data-cost="1000" data-name="$10 gift card"><strong>$10 gift card</strong><span>1,000 coins</span></button>
+        <button type="button" class="option prize" data-id="cash25" data-cost="2500" data-name="$25 cash prize"><strong>$25 cash prize</strong><span>2,500 coins</span></button>
       </div>
       <p id="redeem-msg" class="dialog-msg" role="status"></p>
       <button type="button" class="ghost close">Close</button>

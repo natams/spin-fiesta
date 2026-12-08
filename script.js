@@ -6,6 +6,7 @@
   const mod = (n, m) => ((n % m) + m) % m;
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = (n) => Number(n).toLocaleString('en-US');
 
   const app = $('#app');
   const cfg = {
@@ -427,14 +428,14 @@
     const from = shown === null ? to : shown;
     shown = to;
     if (!animate || from === to || reduceMotion) {
-      coinsEl.textContent = to;
+      coinsEl.textContent = fmt(to);
       return;
     }
     const start = performance.now();
     const duration = Math.min(1400, 350 + Math.abs(to - from) * 30);
     const tick = (now) => {
       const t = Math.min(1, (now - start) / duration);
-      coinsEl.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3)));
+      coinsEl.textContent = fmt(Math.round(from + (to - from) * (1 - Math.pow(1 - t, 3))));
       if (t < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -472,7 +473,7 @@
     cells.forEach((cell) => {
       const n = bets.get(cell.dataset.bet) || 0;
       cell.setAttribute('aria-pressed', String(n > 0));
-      if (n) cell.dataset.chips = n;
+      if (n) cell.dataset.chips = fmt(n);
       else delete cell.dataset.chips;
     });
     $('#undo-bet').disabled = busy || placements.length === 0;
@@ -482,8 +483,8 @@
       $('#bet-summary').textContent = msg('summaryNone');
       $('#spin-sub').textContent = msg('subNone');
     } else {
-      $('#bet-summary').textContent = msg('summary', { coins: stake, max: maxWin() });
-      $('#spin-sub').textContent = stake === 1 ? msg('subOne') : msg('subMany', { n: stake });
+      $('#bet-summary').textContent = msg('summary', { coins: fmt(stake), max: fmt(maxWin()) });
+      $('#spin-sub').textContent = stake === 1 ? msg('subOne') : msg('subMany', { n: fmt(stake) });
     }
   }
 
@@ -525,7 +526,7 @@
     });
     amountWrap.hidden = chipValue !== 'custom';
     const n = customAmount();
-    customChip.textContent = n ? n : customChip.dataset.empty;
+    customChip.textContent = n ? fmt(n) : customChip.dataset.empty;
     customChip.classList.toggle('long', String(n).length > 4);
   }
 
@@ -552,7 +553,7 @@
     const key = cell.dataset.bet;
     const room = Math.floor(state.coins / cfg.betCost) - chipsOnTable();
     if (room <= 0) {
-      setStatus(msg('needCoins', { coins: state.coins }));
+      setStatus(msg('needCoins', { coins: fmt(state.coins) }));
       return;
     }
     const wanted = chipValue === 'custom' ? customAmount() : Number(chipValue);
@@ -564,7 +565,7 @@
     const amount = Math.min(wanted, room);
     bets.set(key, (bets.get(key) || 0) + amount);
     placements.push([key, amount]);
-    setStatus(amount < wanted ? msg('partChip', { coins: amount }) : '');
+    setStatus(amount < wanted ? msg('partChip', { coins: fmt(amount) }) : '');
     track('bet_added', { bet: cell.dataset.label, coins: amount, on_spot: bets.get(key) });
     paintBets();
   }
@@ -627,7 +628,7 @@
     closeDialog(dialogs[kind]);
     render(true);
     track(kind === 'welcome' ? 'welcome_bonus' : 'daily_bonus', { coins: amount });
-    setStatus(msg(kind, { coins: amount }));
+    setStatus(msg(kind, { coins: fmt(amount) }));
     burst(110, 9);
     tone(784, 0, 0.2, 'triangle', 0.12);
     tone(1047, 0.12, 0.3, 'triangle', 0.12);
@@ -666,7 +667,7 @@
   function showBanner(tier, amount) {
     const banner = $('#win-banner');
     $('#win-tier').textContent = msg(tier === 'mega' ? 'tierMega' : tier === 'big' ? 'tierBig' : 'tierWin');
-    $('#win-amount').textContent = '+' + amount;
+    $('#win-amount').textContent = '+' + fmt(amount);
     banner.classList.remove('show');
     void banner.offsetWidth;
     banner.classList.add('show');
@@ -725,7 +726,7 @@
     chip.textContent = number;
     chip.className = 'ball-chip ' + color;
     pushHistory(number);
-    $('#result-text').textContent = msg(profit ? 'win' : payout > 0 ? 'back' : 'lose', { number, color, payout: total, stake });
+    $('#result-text').textContent = msg(profit ? 'win' : payout > 0 ? 'back' : 'lose', { number, color, payout: fmt(total), stake: fmt(stake) });
     setStatus('');
     render(true);
     track('spin_result', { number, color, payout, bonus, streak, balance: state.coins });
