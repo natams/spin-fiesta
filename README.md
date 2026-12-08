@@ -13,17 +13,17 @@ I built Spin Fiesta to show how I think about onboarding, daily return and the f
 
 ### How the game works
 
-* A new player sees a welcome popup and claims 5 coins to start. The "first 5 coins are on us" headline is only shown to new players.
-* A returning player claims 2 coins once per day. Missed days do not stack.
+* A new player sees a welcome popup and claims 20 coins to start. The "first 20 coins are on us" headline is only shown to new players.
+* A returning player claims 10 coins once per day. Missed days do not stack.
 * Every coin placed is one bet. Players can put as many coins as they have on red, black, any number from 0 to 36, splits and corners, and stack several coins on one spot.
-* Players pick a chip value first (1, 5, 10, 25, 100 or Max). Each tap on a spot adds that many coins, and Max puts every free coin on one spot, so a big bet takes one tap instead of hundreds. If a chip is bigger than the coins left, the bet uses what is left.
+* Players pick a chip value first (1, 5, 10, 25 or 100), or tap Amount and type their own number. Each tap on a spot adds that many coins, so a big bet takes one tap instead of hundreds. If a chip is bigger than the coins left, the bet uses what is left.
 * Undo removes the last chip placed and Clear bets removes them all.
 * The number board follows a real roulette table (rows of 1-2-3, 4-5-6 and so on). Players can bet on a single number, a split between two neighbouring numbers (tap the line between them) or a corner of four numbers (tap where they meet). On desktop, hovering a split or corner lights up the numbers it covers.
 * Before spinning, the board shows the total bet and the max win: the biggest payout the current bets could bring.
 * Payouts per coin: red or black 3, a number 40, a split 20 and a corner 10. Like a real table, splits and corners pay in proportion to how many numbers they cover. 5 coins on 36 pays 200.
 * Winning several spins in a row builds a streak and earns bonus coins.
-* When the coins run out, a popup invites the player to come back tomorrow for 2 coins or buy more.
-* The coin shop and prize shop are for show. Tapping a pack or a prize shows a "this is a demo" message and never adds or removes coins. The taps are still tracked to measure purchase intent.
+* When the coins run out, a popup invites the player to come back tomorrow for 10 coins or buy more.
+* The coin shop works as a fake shop: tapping a pack (50, 100 or 500 coins) adds those coins straight away, with no payment of any kind. The prize shop is for show only: tapping a prize shows a "this is a demo" message and never removes coins. Both are tracked.
 
 ### Where everything lives
 
@@ -43,7 +43,7 @@ All the content is written directly in `index.html`: headlines, bets, payouts, c
 * Progress is saved in the browser, and the game still works if storage is blocked.
 * Double clicks are blocked while the wheel is spinning.
 * It respects reduced motion settings and works with a keyboard.
-* Tracked events include page_view, variant_assigned, welcome_bonus, daily_bonus, chip_selected, bet_added, bet_undo, spin_start, spin_result, win_big, win_mega, out_of_coins, buy_attempt, redeem_attempt and lab_open.
+* Tracked events include page_view, variant_assigned, welcome_bonus, daily_bonus, chip_selected, chip_amount, bet_added, bet_undo, spin_start, spin_result, win_big, win_mega, out_of_coins, buy_confirm, redeem_attempt and lab_open.
 
 ## Coin Lab
 

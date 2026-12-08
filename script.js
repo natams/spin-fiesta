@@ -499,6 +499,7 @@
     ['#spin', '#open-buy', '#open-redeem', '#clear-bets'].forEach((s) => { $(s).disabled = value; });
     cells.forEach((cell) => { cell.disabled = value; });
     chipPicks.forEach((b) => { b.disabled = value; });
+    amountInput.disabled = value;
     $('#undo-bet').disabled = value || placements.length === 0;
   }
 
@@ -506,19 +507,37 @@
   let chipValue = store.get('chip', '1');
   if (!chipPicks.some((b) => b.dataset.chip === chipValue)) chipValue = '1';
 
+  const amountWrap = $('#chip-amount-wrap');
+  const amountInput = $('#chip-amount');
+  amountInput.value = store.get('chipAmount', amountInput.value);
+
+  function customAmount() {
+    const n = Math.floor(Number(amountInput.value));
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
   function paintChips() {
     const room = Math.floor(state.coins / cfg.betCost) - chipsOnTable();
     chipPicks.forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.chip === chipValue));
-      b.classList.toggle('short', b.dataset.chip !== 'max' && Number(b.dataset.chip) > room);
+      b.classList.toggle('short', b.dataset.chip !== 'custom' && Number(b.dataset.chip) > room);
     });
+    amountWrap.hidden = chipValue !== 'custom';
   }
+
+  amountInput.addEventListener('change', () => {
+    const n = customAmount();
+    if (n) amountInput.value = n;
+    store.set('chipAmount', amountInput.value);
+    track('chip_amount', { coins: n });
+  });
 
   chipPicks.forEach((b) => b.addEventListener('click', () => {
     if (busy) return;
     chipValue = b.dataset.chip;
     store.set('chip', chipValue);
     paintChips();
+    if (chipValue === 'custom') amountInput.focus();
     track('chip_selected', { chip: chipValue });
   }));
 
@@ -530,7 +549,12 @@
       setStatus(msg('needCoins', { coins: state.coins }));
       return;
     }
-    const wanted = chipValue === 'max' ? room : Number(chipValue);
+    const wanted = chipValue === 'custom' ? customAmount() : Number(chipValue);
+    if (!wanted) {
+      setStatus(msg('needAmount'));
+      amountInput.focus();
+      return;
+    }
     const amount = Math.min(wanted, room);
     bets.set(key, (bets.get(key) || 0) + amount);
     placements.push([key, amount]);

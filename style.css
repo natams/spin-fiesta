@@ -416,21 +416,21 @@ h2 {
 .chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5em;
+  gap: 0.4em;
 }
 
 .chip-pick {
   display: grid;
   place-items: center;
-  width: 3em;
-  height: 3em;
+  width: 2.6em;
+  height: 2.6em;
   padding: 0;
   border: 3px dashed rgba(255, 255, 255, 0.85);
   border-radius: 50%;
   background: #22d3ee;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
   color: #1a0b4d;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 900;
   cursor: pointer;
   transition: transform 0.12s ease;
@@ -440,7 +440,38 @@ h2 {
 .chip-pick[data-chip="10"] { background: #12d6a0; }
 .chip-pick[data-chip="25"] { background: #6d3fe0; color: #fff; }
 .chip-pick[data-chip="100"] { background: #1a0b4d; color: #fff; }
-.chip-pick[data-chip="max"] { background: #ffd23f; font-size: 13px; }
+.chip-pick.chip-custom {
+  width: auto;
+  padding: 0 0.8em;
+  border-radius: 999px;
+  background: #ffd23f;
+}
+
+.chip-amount {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-top: 0.7em;
+  color: #d9ccff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chip-amount[hidden] { display: none; }
+
+.chip-amount input {
+  width: 7em;
+  padding: 0.45em 0.7em;
+  border: 3px solid #ffd23f;
+  border-radius: 0.7em;
+  background: #1a0b4d;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.chip-amount input:focus-visible { outline: 3px solid #22d3ee; outline-offset: 2px; }
 
 .chip-pick:hover { transform: translateY(-2px); }
 

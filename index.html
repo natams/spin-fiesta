@@ -24,7 +24,7 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-<div id="app" data-welcome-coins="5" data-daily-coins="2" data-bet-cost="1" data-big-win="6" data-mega-win="30" data-streak-bonus="1" data-streak-cap="3">
+<div id="app" data-welcome-coins="20" data-daily-coins="10" data-bet-cost="1" data-big-win="6" data-mega-win="30" data-streak-bonus="1" data-streak-cap="3">
 
   <header class="top">
     <p class="brand">Spin Fiesta</p>
@@ -79,8 +79,9 @@
             <button type="button" class="chip-pick" data-chip="10" aria-pressed="false">10</button>
             <button type="button" class="chip-pick" data-chip="25" aria-pressed="false">25</button>
             <button type="button" class="chip-pick" data-chip="100" aria-pressed="false">100</button>
-            <button type="button" class="chip-pick" data-chip="max" aria-pressed="false">Max</button>
+            <button type="button" class="chip-pick chip-custom" data-chip="custom" aria-pressed="false">Amount</button>
           </div>
+          <label class="chip-amount" id="chip-amount-wrap" hidden><span>Coins per tap</span><input id="chip-amount" type="number" min="1" step="1" inputmode="numeric" value="50"></label>
         </div>
 
         <div class="outside">
@@ -145,7 +146,7 @@
         <ul>
           <li>New players start with <span data-fill="welcome">5</span> coins.</li>
           <li>Come back on a new day to collect <span data-fill="daily">2</span> more.</li>
-          <li>Pick a chip value, then tap a spot. Each tap adds that many coins, and Max puts all your free coins on one spot.</li>
+          <li>Pick a chip value, then tap a spot. Each tap adds that many coins. Pick Amount to type your own number.</li>
           <li>Payouts per coin: red or black <span data-fill="payout-red"></span>, number <span data-fill="payout-number"></span>, split <span data-fill="payout-split"></span>, corner <span data-fill="payout-corner"></span>.</li>
           <li>Win again and again to build a streak and earn bonus coins.</li>
           <li>Buy coins adds free demo coins. No real payment is ever taken. The prize shop is for show only.</li>
@@ -199,9 +200,9 @@
       <h2 id="buy-title">Buy coins</h2>
       <p class="note">Demo only. No payment is taken and no card details are asked for.</p>
       <div class="options">
-        <button type="button" class="option pack" data-id="small" data-coins="5" data-price="$0.99"><strong>5 coins</strong><span>$0.99</span></button>
-        <button type="button" class="option pack" data-id="medium" data-coins="15" data-price="$2.49"><strong>15 coins</strong><span>$2.49</span></button>
-        <button type="button" class="option pack" data-id="large" data-coins="40" data-price="$5.99"><strong>40 coins</strong><span>$5.99</span></button>
+        <button type="button" class="option pack" data-id="small" data-coins="50" data-price="$0.99"><strong>50 coins</strong><span>$0.99</span></button>
+        <button type="button" class="option pack" data-id="medium" data-coins="100" data-price="$1.79"><strong>100 coins</strong><span>$1.79</span></button>
+        <button type="button" class="option pack" data-id="large" data-coins="500" data-price="$7.99"><strong>500 coins</strong><span>$7.99</span></button>
       </div>
       <p id="buy-msg" class="dialog-msg" role="status"></p>
       <button type="button" class="ghost close">Close</button>
@@ -227,6 +228,7 @@
     <span data-msg="daily">{coins} daily coins added. Good luck!</span>
     <span data-msg="claimed">You already collected today's coins. Come back tomorrow for {coins} more.</span>
     <span data-msg="pick">Place a bet first. Tap red, black or a number.</span>
+    <span data-msg="needAmount">Type how many coins you want to bet per tap first.</span>
     <span data-msg="partChip">You only had {coins} free coins left, so that's what went on.</span>
     <span data-msg="needCoins">All {coins} of your coins are already on the table.</span>
     <span data-msg="summaryNone">No bets yet. Tap red, black or a number.</span>
