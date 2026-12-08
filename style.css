@@ -139,7 +139,7 @@ h2 {
   gap: 1.75em;
 }
 
-.stage { text-align: center; }
+.stage { text-align: center; overflow-x: clip; }
 
 .panel { min-width: 0; width: 100%; }
 
