@@ -16,7 +16,7 @@ I built Spin Fiesta to show how I think about onboarding, daily return and the f
 * A new player sees a welcome popup and claims 20 coins to start. The "first 20 coins are on us" headline is only shown to new players.
 * A returning player claims 10 coins once per day. Missed days do not stack.
 * Every coin placed is one bet. Players can put as many coins as they have on red, black, any number from 0 to 36, splits and corners, and stack several coins on one spot.
-* Players pick a chip value first (1, 5, 10, 25 or 100), or tap Amount and type their own number. Each tap on a spot adds that many coins, so a big bet takes one tap instead of hundreds. If a chip is bigger than the coins left, the bet uses what is left.
+* Players pick a chip value first (1, 5, 10, 25 or 100), or tap Other and type their own number. The Other chip then shows that number. Each tap on a spot adds that many coins, so a big bet takes one tap instead of hundreds. If a chip is bigger than the coins left, the bet uses what is left.
 * Undo removes the last chip placed and Clear bets removes them all.
 * The number board follows a real roulette table (rows of 1-2-3, 4-5-6 and so on). Players can bet on a single number, a split between two neighbouring numbers (tap the line between them) or a corner of four numbers (tap where they meet). On desktop, hovering a split or corner lights up the numbers it covers.
 * Before spinning, the board shows the total bet and the max win: the biggest payout the current bets could bring.

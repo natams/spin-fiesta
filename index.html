@@ -79,9 +79,9 @@
             <button type="button" class="chip-pick" data-chip="10" aria-pressed="false">10</button>
             <button type="button" class="chip-pick" data-chip="25" aria-pressed="false">25</button>
             <button type="button" class="chip-pick" data-chip="100" aria-pressed="false">100</button>
-            <button type="button" class="chip-pick chip-custom" data-chip="custom" aria-pressed="false">Amount</button>
+            <button type="button" class="chip-pick chip-custom" data-chip="custom" data-empty="Other" aria-label="Choose your own chip value" aria-pressed="false">Other</button>
           </div>
-          <label class="chip-amount" id="chip-amount-wrap" hidden><span>Coins per tap</span><input id="chip-amount" type="number" min="1" step="1" inputmode="numeric" value="50"></label>
+          <label class="chip-amount" id="chip-amount-wrap" hidden><span>Coins per tap</span><input id="chip-amount" type="number" min="1" step="1" inputmode="numeric" value="" placeholder="e.g. 500"></label>
         </div>
 
         <div class="outside">
@@ -146,7 +146,7 @@
         <ul>
           <li>New players start with <span data-fill="welcome">5</span> coins.</li>
           <li>Come back on a new day to collect <span data-fill="daily">2</span> more.</li>
-          <li>Pick a chip value, then tap a spot. Each tap adds that many coins. Pick Amount to type your own number.</li>
+          <li>Pick a chip value, then tap a spot. Each tap adds that many coins. Pick Other to type your own number.</li>
           <li>Payouts per coin: red or black <span data-fill="payout-red"></span>, number <span data-fill="payout-number"></span>, split <span data-fill="payout-split"></span>, corner <span data-fill="payout-corner"></span>.</li>
           <li>Win again and again to build a streak and earn bonus coins.</li>
           <li>Buy coins adds free demo coins. No real payment is ever taken. The prize shop is for show only.</li>

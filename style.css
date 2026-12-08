@@ -422,8 +422,8 @@ h2 {
 .chip-pick {
   display: grid;
   place-items: center;
-  width: 2.6em;
-  height: 2.6em;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: 3px dashed rgba(255, 255, 255, 0.85);
   border-radius: 50%;
@@ -441,11 +441,11 @@ h2 {
 .chip-pick[data-chip="25"] { background: #6d3fe0; color: #fff; }
 .chip-pick[data-chip="100"] { background: #1a0b4d; color: #fff; }
 .chip-pick.chip-custom {
-  width: auto;
-  padding: 0 0.8em;
-  border-radius: 999px;
   background: #ffd23f;
+  font-size: 9px;
 }
+
+.chip-pick.chip-custom.long { font-size: 8px; }
 
 .chip-amount {
   display: flex;

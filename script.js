@@ -507,6 +507,7 @@
   let chipValue = store.get('chip', '1');
   if (!chipPicks.some((b) => b.dataset.chip === chipValue)) chipValue = '1';
 
+  const customChip = $('.chip-custom');
   const amountWrap = $('#chip-amount-wrap');
   const amountInput = $('#chip-amount');
   amountInput.value = store.get('chipAmount', amountInput.value);
@@ -523,7 +524,12 @@
       b.classList.toggle('short', b.dataset.chip !== 'custom' && Number(b.dataset.chip) > room);
     });
     amountWrap.hidden = chipValue !== 'custom';
+    const n = customAmount();
+    customChip.textContent = n ? n : customChip.dataset.empty;
+    customChip.classList.toggle('long', String(n).length > 4);
   }
+
+  amountInput.addEventListener('input', paintChips);
 
   amountInput.addEventListener('change', () => {
     const n = customAmount();
@@ -550,7 +556,7 @@
       return;
     }
     const wanted = chipValue === 'custom' ? customAmount() : Number(chipValue);
-    if (!wanted) {
+    if (!Number.isFinite(wanted) || wanted <= 0) {
       setStatus(msg('needAmount'));
       amountInput.focus();
       return;
